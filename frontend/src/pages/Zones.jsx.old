@@ -1,0 +1,252 @@
+import { useState, useEffect } from 'react';
+import { Plus, MapPin, Trash2, Edit, Camera } from 'lucide-react';
+import { getZones, createZone, updateZone, deleteZone, getZoneCameras } from '../services/api';
+
+export default function Zones() {
+  const [zones, setZones] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [editingZone, setEditingZone] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    cleanliness_level: 50
+  });
+
+  useEffect(() => {
+    loadZones();
+  }, []);
+
+  const loadZones = async () => {
+    try {
+      setLoading(true);
+      const data = await getZones();
+      setZones(data);
+    } catch (error) {
+      console.error('Erreur chargement zones:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingZone) {
+        await updateZone(editingZone.id, formData);
+      } else {
+        await createZone(formData);
+      }
+      setShowModal(false);
+      setEditingZone(null);
+      setFormData({ name: '', description: '', cleanliness_level: 50 });
+      loadZones();
+    } catch (error) {
+      console.error('Erreur sauvegarde zone:', error);
+    }
+  };
+
+  const handleEdit = (zone) => {
+    setEditingZone(zone);
+    setFormData({
+      name: zone.name,
+      description: zone.description || '',
+      cleanliness_level: zone.cleanliness_level || 50
+    });
+    setShowModal(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Êtes-vous sûr de vouloir supprimer cette zone ?')) {
+      try {
+        await deleteZone(id);
+        loadZones();
+      } catch (error) {
+        console.error('Erreur suppression zone:', error);
+      }
+    }
+  };
+
+  const getCleanlinessColor = (level) => {
+    if (level >= 80) return 'text-green-600 bg-green-100';
+    if (level >= 60) return 'text-yellow-600 bg-yellow-100';
+    return 'text-red-600 bg-red-100';
+  };
+
+  return (
+    <div className="p-6">
+      {/* Header */}
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-800">Gestion des Zones</h1>
+          <p className="text-gray-600 mt-1">Gérez vos zones de surveillance</p>
+        </div>
+        <button
+          onClick={() => {
+            setEditingZone(null);
+            setFormData({ name: '', description: '', cleanliness_level: 50 });
+            setShowModal(true);
+          }}
+          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+        >
+          <Plus size={20} />
+          Nouvelle Zone
+        </button>
+      </div>
+
+      {/* Zones Grid */}
+      {loading ? (
+        <div className="text-center py-12">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+        </div>
+      ) : zones.length === 0 ? (
+        <div className="text-center py-12 bg-white rounded-lg shadow">
+          <MapPin size={48} className="mx-auto text-gray-400 mb-4" />
+          <p className="text-gray-600">Aucune zone configurée</p>
+          <button
+            onClick={() => setShowModal(true)}
+            className="mt-4 text-blue-600 hover:underline"
+          >
+            Créer votre première zone
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {zones.map((zone) => (
+            <div
+              key={zone.id}
+              className="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition"
+            >
+              <div className="flex justify-between items-start mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="bg-blue-100 p-3 rounded-lg">
+                    <MapPin className="text-blue-600" size={24} />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-lg text-gray-800">{zone.name}</h3>
+                    <p className="text-sm text-gray-500">{zone.cameras?.length || 0} caméras</p>
+                  </div>
+                </div>
+              </div>
+
+              {zone.description && (
+                <p className="text-gray-600 text-sm mb-4">{zone.description}</p>
+              )}
+
+              {/* Cleanliness Score */}
+              <div className="mb-4">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-sm text-gray-600">Score de Propreté</span>
+                  <span className={`text-sm font-bold px-2 py-1 rounded ${getCleanlinessColor(zone.cleanliness_level || 0)}`}>
+                    {zone.cleanliness_level || 0}%
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className={`h-2 rounded-full ${
+                      (zone.cleanliness_level || 0) >= 80 ? 'bg-green-600' :
+                      (zone.cleanliness_level || 0) >= 60 ? 'bg-yellow-600' :
+                      'bg-red-600'
+                    }`}
+                    style={{ width: `${zone.cleanliness_level || 0}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleEdit(zone)}
+                  className="flex-1 flex items-center justify-center gap-2 bg-gray-100 text-gray-700 px-3 py-2 rounded hover:bg-gray-200 transition"
+                >
+                  <Edit size={16} />
+                  Modifier
+                </button>
+                <button
+                  onClick={() => handleDelete(zone.id)}
+                  className="flex-1 flex items-center justify-center gap-2 bg-red-100 text-red-600 px-3 py-2 rounded hover:bg-red-200 transition"
+                >
+                  <Trash2 size={16} />
+                  Supprimer
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h2 className="text-2xl font-bold mb-4">
+              {editingZone ? 'Modifier la Zone' : 'Nouvelle Zone'}
+            </h2>
+            <form onSubmit={handleSubmit}>
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Nom de la zone *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  placeholder="Ex: Zone Industrielle"
+                />
+              </div>
+
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Description
+                </label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  rows="3"
+                  placeholder="Description de la zone..."
+                />
+              </div>
+
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Niveau de Propreté Initial: {formData.cleanliness_level}%
+                </label>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={formData.cleanliness_level}
+                  onChange={(e) => setFormData({ ...formData, cleanliness_level: parseInt(e.target.value) })}
+                  className="w-full"
+                />
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowModal(false);
+                    setEditingZone(null);
+                    setFormData({ name: '', description: '', cleanliness_level: 50 });
+                  }}
+                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                >
+                  {editingZone ? 'Mettre à jour' : 'Créer'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

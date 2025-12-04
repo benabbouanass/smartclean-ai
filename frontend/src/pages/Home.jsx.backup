@@ -1,0 +1,151 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, Video, BarChart3, MapPin, Clock } from 'lucide-react';
+
+export default function Home() {
+  const features = [
+    {
+      icon: Video,
+      title: 'Surveillance en Temps Réel',
+      description: 'Détection instantanée des déchets avec YOLOv8 sur vos caméras',
+      color: 'from-blue-500 to-cyan-500',
+    },
+    {
+      icon: BarChart3,
+      title: 'Analytics Avancés',
+      description: 'Graphiques et statistiques détaillés pour chaque zone',
+      color: 'from-purple-500 to-pink-500',
+    },
+    {
+      icon: MapPin,
+      title: 'Gestion Multi-Zones',
+      description: 'Organisez vos caméras par zones géographiques',
+      color: 'from-green-500 to-emerald-500',
+    },
+    {
+      icon: Clock,
+      title: 'Historique Complet',
+      description: 'Accédez à l\'historique de toutes les détections',
+      color: 'from-orange-500 to-red-500',
+    },
+  ];
+  
+  return (
+    <div className="space-y-16 text-white">
+      {/* Hero Section */}
+      <section className="text-center space-y-6 py-12">
+        <div className="inline-block">
+          <div className="inline-flex items-center space-x-2 px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-full mb-6">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+            </span>
+            <span className="text-blue-400 text-sm font-medium">
+              Système YOLOv8 Actif
+            </span>
+          </div>
+        </div>
+        
+        <h1 className="text-5xl md:text-7xl font-extrabold gradient-text leading-tight">
+          Détection Intelligente
+          <br />
+          de Déchets
+        </h1>
+        
+        <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
+          Surveillez et analysez la propreté de vos zones en temps réel avec 
+          l'intelligence artificielle
+        </p>
+        
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
+          <Link
+            to="/dashboard"
+            className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg font-semibold text-lg flex items-center space-x-2 hover:shadow-lg hover:shadow-blue-500/50 transition-all hover:scale-105"
+          >
+            <span>Voir le Dashboard</span>
+            <ArrowRight className="w-5 h-5" />
+          </Link>
+          
+          <Link
+            to="/cameras"
+            className="px-8 py-4 glass border border-slate-700 rounded-lg font-semibold text-lg flex items-center space-x-2 hover:border-blue-500 transition-all"
+          >
+            <Video className="w-5 h-5" />
+            <span>Gérer les Caméras</span>
+          </Link>
+        </div>
+      </section>
+      
+      {/* Demo Section */}
+      <section className="glass-premium rounded-2xl p-8 md:p-12">
+        <div className="text-center mb-8">
+          <h2 className="text-3xl font-bold mb-4 text-white">Démonstration</h2>
+          <p className="text-gray-300">
+            Exemple de détection en temps réel avec bounding boxes
+          </p>
+        </div>
+        
+        <div className="aspect-video bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-xl overflow-hidden border border-slate-700 relative flex items-center justify-center">
+          <div className="text-center text-slate-300">
+            <Video size={80} className="mx-auto mb-4 opacity-50" />
+            <p className="text-xl font-semibold text-white">Aperçu de Détection YOLOv8</p>
+            <p className="text-sm mt-2 text-gray-300">Démarrez une caméra pour voir la détection en action</p>
+          </div>
+          <div className="absolute top-4 right-4 glass px-4 py-2 rounded-lg">
+            <span className="text-blue-400 font-semibold">● DEMO</span>
+          </div>
+        </div>
+      </section>
+      
+      {/* Features Grid */}
+      <section className="space-y-8">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold mb-4 text-white">Fonctionnalités Principales</h2>
+          <p className="text-gray-300">
+            Tout ce dont vous avez besoin pour gérer la propreté de vos zones
+          </p>
+        </div>
+        
+        <div className="grid md:grid-cols-2 gap-6">
+          {features.map((feature, index) => {
+            const Icon = feature.icon;
+            return (
+              <div
+                key={index}
+                className="glass-premium rounded-xl p-6 card-hover fade-in"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                <div className={`w-12 h-12 bg-gradient-to-br ${feature.color} rounded-lg flex items-center justify-center mb-4`}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-xl font-semibold mb-2 text-white">{feature.title}</h3>
+                <p className="text-gray-300">{feature.description}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+      
+      {/* Stats Preview */}
+      <section className="glass-premium rounded-2xl p-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+          <div>
+            <div className="text-4xl font-bold gradient-text mb-2">24/7</div>
+            <div className="text-gray-300">Surveillance</div>
+          </div>
+          <div>
+            <div className="text-4xl font-bold gradient-text mb-2">99%</div>
+            <div className="text-gray-300">Précision</div>
+          </div>
+          <div>
+            <div className="text-4xl font-bold gradient-text mb-2">10ms</div>
+            <div className="text-gray-300">Latence</div>
+          </div>
+          <div>
+            <div className="text-4xl font-bold gradient-text mb-2">∞</div>
+            <div className="text-gray-300">Caméras</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

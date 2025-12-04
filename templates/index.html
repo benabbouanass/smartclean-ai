@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🗑️ AI Trash Detection - Intelligence Artificielle</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        /* Enhanced glassmorphism */
+        .glass-card-premium {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Neon glow effect */
+        .neon-border {
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.5),
+                        0 0 20px rgba(139, 92, 246, 0.3),
+                        0 0 30px rgba(139, 92, 246, 0.2);
+            animation: neon-pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes neon-pulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(139, 92, 246, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.8), 
+                              0 0 30px rgba(139, 92, 246, 0.5); }
+        }
+        
+        /* 3D card effect */
+        .card-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+        
+        .card-3d:hover {
+            transform: rotateY(5deg) rotateX(5deg) scale(1.02);
+        }
+        
+        /* Gradient text animation */
+        .gradient-text-animated {
+            background: linear-gradient(45deg, #10b981, #3b82f6, #8b5cf6, #ec4899);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 3s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    
+    <!-- Particles Background -->
+    <div id="particles-js"></div>
+    
+    <!-- Navbar -->
+    <nav class="backdrop-blur-xl bg-white/5 border-b border-white/10 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-r from-green-400 to-blue-500 p-2 rounded-lg">
+                        <i class="fas fa-trash-alt text-2xl text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold bg-gradient-to-r from-green-400 to-blue-500 bg-clip-text text-transparent">
+                        AI Trash Detection
+                    </span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="/" class="nav-link px-4 py-2 rounded-lg hover:bg-white/10 transition-all duration-300">
+                        <i class="fas fa-home mr-2"></i>Accueil
+                    </a>
+                    <a href="/dashboard" class="nav-link px-4 py-2 rounded-lg hover:bg-white/10 transition-all duration-300">
+                        <i class="fas fa-chart-line mr-2"></i>Dashboard
+                    </a>
+                    <a href="/history" class="nav-link px-4 py-2 rounded-lg hover:bg-white/10 transition-all duration-300">
+                        <i class="fas fa-history mr-2"></i>Historique
+                    </a>
+                </div>
+                
+                <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Header -->
+        <div class="text-center mb-12 relative z-10" data-aos="fade-down">
+            <h1 class="text-5xl md:text-7xl font-extrabold mb-6 gradient-text-animated">
+                Détection Intelligente de Déchets
+            </h1>
+            <p class="text-xl text-gray-300 max-w-3xl mx-auto backdrop-blur-sm bg-white/5 p-4 rounded-xl inline-block">
+                Système avancé de détection par IA utilisant YOLOv8 pour identifier et classifier les déchets en temps réel
+            </p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 relative z-10" data-aos="fade-up">
+            <div class="stat-card glass-card-premium rounded-2xl p-6 card-3d neon-border">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm mb-1">Analyses Totales</p>
+                        <h3 class="text-4xl font-bold gradient-text-animated" id="total-analyses">0</h3>
+                    </div>
+                    <div class="bg-blue-500/20 p-4 rounded-xl backdrop-blur-sm">
+                        <i class="fas fa-camera text-4xl text-blue-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card glass-card-premium rounded-2xl p-6 card-3d neon-border">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm mb-1">Objets Détectés</p>
+                        <h3 class="text-4xl font-bold gradient-text-animated" id="total-objects">0</h3>
+                    </div>
+                    <div class="bg-green-500/20 p-4 rounded-xl backdrop-blur-sm">
+                        <i class="fas fa-box-open text-4xl text-green-400"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card glass-card-premium rounded-2xl p-6 card-3d neon-border">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm mb-1">Confiance Moyenne</p>
+                        <h3 class="text-4xl font-bold gradient-text-animated" id="avg-confidence">0%</h3>
+                    </div>
+                    <div class="bg-purple-500/20 p-4 rounded-xl backdrop-blur-sm">
+                        <i class="fas fa-chart-line text-4xl text-purple-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-10">
+            
+            <!-- Upload Section -->
+            <div class="glass-card-premium rounded-2xl p-8 card-3d" data-aos="fade-right">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <i class="fas fa-upload mr-3 text-blue-400"></i>
+                    Analyser un Fichier
+                </h2>
+                
+                <!-- Confidence Threshold Slider -->
+                <div class="mb-6 bg-white/5 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-sm font-semibold text-gray-300">
+                            <i class="fas fa-sliders-h mr-2 text-purple-400"></i>Seuil de Confiance
+                        </label>
+                        <span id="conf-value" class="text-lg font-bold text-purple-400">50%</span>
+                    </div>
+                    <input type="range" id="conf-threshold" min="10" max="95" value="50" step="5" 
+                        class="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer accent-purple-500"
+                        oninput="document.getElementById('conf-value').textContent = this.value + '%'">
+                    <p class="text-xs text-gray-500 mt-2">Ajustez pour filtrer les détections moins fiables</p>
+                </div>
+                
+                <!-- Tabs -->
+                <div class="flex space-x-2 mb-6">
+                    <button onclick="switchTab('upload')" id="tab-upload" class="tab-btn flex-1 px-4 py-3 rounded-lg bg-blue-500 text-white font-semibold transition-all duration-300">
+                        <i class="fas fa-upload mr-2"></i>Upload
+                    </button>
+                    <button onclick="switchTab('webcam')" id="tab-webcam" class="tab-btn flex-1 px-4 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300">
+                        <i class="fas fa-video mr-2"></i>Webcam
+                    </button>
+                    <button onclick="switchTab('rtsp')" id="tab-rtsp" class="tab-btn flex-1 px-4 py-3 rounded-lg bg-white/10 hover:bg-white/20 transition-all duration-300">
+                        <i class="fas fa-broadcast-tower mr-2"></i>RTSP
+                    </button>
+                </div>
+                
+                <!-- Upload Content -->
+                <div id="upload-content" class="tab-content">
+                    <div class="border-2 border-dashed border-white/20 rounded-xl p-8 text-center hover:border-blue-400 transition-all duration-300 cursor-pointer" id="dropzone" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-cloud-upload-alt text-6xl text-blue-400 mb-4"></i>
+                        <p class="text-lg mb-2">Glissez-déposez ou cliquez pour sélectionner</p>
+                        <p class="text-sm text-gray-400">Images (JPG, PNG) ou Vidéos (MP4, AVI)</p>
+                        <input type="file" id="fileInput" class="hidden" accept="image/*,video/*" onchange="handleFileUpload(event)">
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div id="upload-progress" class="mt-4 hidden">
+                        <div class="bg-white/10 rounded-full h-3 overflow-hidden">
+                            <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-purple-600 h-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <p class="text-sm text-center mt-2" id="progress-text">Uploading...</p>
+                    </div>
+                </div>
+                
+                <!-- Webcam Content -->
+                <div id="webcam-content" class="tab-content hidden">
+                    <div class="bg-black rounded-xl overflow-hidden mb-4">
+                        <video id="webcam" class="w-full" autoplay playsinline></video>
+                        <canvas id="webcam-canvas" class="hidden"></canvas>
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <button onclick="startWebcam()" id="start-webcam-btn" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-semibold py-3 rounded-lg transition-all duration-300">
+                            <i class="fas fa-play mr-2"></i>Démarrer
+                        </button>
+                        <button onclick="stopWebcam()" id="stop-webcam-btn" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-lg transition-all duration-300 hidden">
+                            <i class="fas fa-stop mr-2"></i>Arrêter
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4 text-center">
+                        <p class="text-sm text-gray-400">FPS: <span id="fps-counter" class="text-green-400 font-bold">0</span></p>
+                    </div>
+                </div>
+                
+                <!-- RTSP Content -->
+                <div id="rtsp-content" class="tab-content hidden">
+                    <div class="space-y-4">
+                        <div class="flex space-x-2">
+                            <input type="text" id="rtsp-url" placeholder="rtsp://username:password@ip:port/stream" 
+                                class="flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 transition-all duration-300">
+                            <button onclick="connectRtsp()" id="connect-rtsp-btn" class="bg-cyan-500 hover:bg-cyan-600 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-300 whitespace-nowrap">
+                                <i class="fas fa-link mr-2"></i>Connecter
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400">Exemple: rtsp://admin:admin@192.168.1.100:554/stream1</p>
+                        
+                        <div id="rtsp-stream-container" class="hidden">
+                            <div class="bg-black rounded-xl overflow-hidden mb-4">
+                                <img id="rtsp-stream" class="w-full" alt="RTSP Stream">
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button onclick="stopRtsp()" id="stop-rtsp-btn" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 rounded-lg transition-all duration-300">
+                                    <i class="fas fa-stop mr-2"></i>Déconnecter
+                                </button>
+                            </div>
+                            
+                            <div class="mt-4 text-center">
+                                <p class="text-sm text-gray-400">Détections: <span id="rtsp-detections" class="text-cyan-400 font-bold">0</span></p>
+                            </div>
+                        </div>
+                        
+                        <div id="rtsp-placeholder" class="aspect-video bg-white/5 rounded-xl flex items-center justify-center border-2 border-dashed border-white/20">
+                            <div class="text-center">
+                                <i class="fas fa-broadcast-tower text-6xl text-cyan-400 mb-4"></i>
+                                <p class="text-gray-400">Stream RTSP non connecté</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="glass-card-premium rounded-2xl p-8 card-3d" data-aos="fade-left" id="results-section">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold flex items-center">
+                        <i class="fas fa-eye mr-3 text-green-400"></i>
+                        Résultats de Détection
+                    </h2>
+                    <button onclick="toggleFullscreen()" id="fullscreen-btn" class="hidden bg-white/10 hover:bg-white/20 p-3 rounded-lg transition-all duration-300">
+                        <i class="fas fa-expand text-xl"></i>
+                    </button>
+                </div>
+                
+                <div id="results-container">
+                    <div class="text-center py-12 text-gray-400">
+                        <i class="fas fa-search text-6xl mb-4"></i>
+                        <p>Les résultats apparaîtront ici après l'analyse</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Stats -->
+        <div class="mt-8 backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8" data-aos="fade-up">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <i class="fas fa-chart-bar mr-3 text-purple-400"></i>
+                Statistiques en Temps Réel
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div>
+                    <canvas id="confidenceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="backdrop-blur-xl bg-white/5 border-t border-white/10 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center text-gray-400">
+                <p>&copy; 2025 AI Trash Detection. Développé avec ❤️ pour un environnement plus propre.</p>
+                <p class="mt-2 text-sm">Powered by YOLOv8 & Flask</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-out-cubic',
+            once: true
+        });
+        
+        // Initialize Particles.js
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: ['#8b5cf6', '#3b82f6', '#10b981'] },
+                shape: { type: 'circle' },
+                opacity: { value: 0.3, random: true },
+                size: { value: 3, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: '#8b5cf6',
+                    opacity: 0.2,
+                    width: 1
+                },
+                move: {
+                    enable: true,
+                    speed: 2,
+                    direction: 'none',
+                    random: true,
+                    straight: false,
+                    out_mode: 'out',
+                    bounce: false
+                }
+            },
+            interactivity: {
+                detect_on: 'canvas',
+                events: {
+                    onhover: { enable: true, mode: 'grab' },
+                    onclick: { enable: true, mode: 'push' },
+                    resize: true
+                },
+                modes: {
+                    grab: { distance: 140, line_linked: { opacity: 0.5 } },
+                    push: { particles_nb: 4 }
+                }
+            },
+            retina_detect: true
+        });
+        
+        // Load stats on page load
+        window.addEventListener('load', loadStats);
+    </script>
+</body>
+</html>
